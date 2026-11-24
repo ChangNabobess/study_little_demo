@@ -372,4 +372,12 @@ Python / FastAPI 为按需选修：如目标岗位明确要求，可用约 30–
 - [ ] 成果证据：提交 / 截图 / 测试 / 演示链接;
 - [ ] 遇到的问题、定位过程、解决办法;
 - [x] 本周未完成内容及原因：拖延症；
-- [ ] 下周保留的一个重点：跑项目代码，跑通第一个接口，开始看 Java 语法，背知识点；
+- [x] 下周保留的一个重点：跑项目代码，跑通第一个接口，开始看 Java 语法，背知识点（跑通 spring-boot-01 /list 列表接口，逐步拆分三层架构 Cotroller\Service\Dao）；
+
+## 第 3、4 周（日期：10-09 至 11-22）
+
+- [ ] **S1-2 ｜ Java 基础与小型 API（60h）**
+  - [x] 掌握类型、类、接口、<span style="color:yellow">集合(Map\queue\Set)</span>、<span style="color:yellow">泛型(<T>)</span>、<span style="color:yellow">异常(Throw Error)</span>、equals / hashCode，以及空值处理。
+  - [ ] 用普通 Java 完成工单增删改查练习，再接入基础 Controller、依赖注入和配置读取；能区分语言能力与框架能力。
+  - [ ] 实现内存版工单 API：创建、列表、详情、修改和删除。
+  - [ ] 增加输入校验、统一错误响应和基础日志；能解释一次请求的执行过程。

@@ -71,7 +71,7 @@ WHERE EmpID = 101;
 |返回字符串的 SOUNDEX 值(将任何文本串转换为描述其语音表示的字母数字模式的算法)|SOUNDEX()|
 |将字符串转换为大写|UPPER()|
 
-#### 、SQL 语句学习
+#### SQL 语句学习
 
 > .1 SELECT
 
@@ -133,4 +133,147 @@ SELECT [name],[age],[salary], ROW_NUMBER() OVER(order by salary DESC)
 ```sql
 --查询1001实验室暂停合作的所有客户，按照客户ID降序
 select * From [DataServicePlatFormDB].[dbo].[pf_dict_companies] where labcode = '1001' and statusflag = 2 order by customerid ASC;
+```
+
+# 1120
+
+## 名词解释
+
+**DBO （DateBase Owner）**
+是 DB Server 数据库中表、对象、视图的命名空间；
+DBO 是 DB Server 数据库中表、对象、视图的命名空间，是数据库中所有对象的默认命名空间；
+
+```sql
+-- 数据库名.架构名.表名
+select* from [DatePlantFormDB].dbo.pf_dict_companies;
+```
+
+**视图 VIEW**
+视图是保存在数据库中的一段查询语句，可以像查询表一样使用
+
+```sql
+-- 创建视图
+CEATE VIEW view_name AS
+SELECT * FROM table_name;
+
+-- 视图使用
+SELECT * FROM view_name;
+
+-- 删除视图
+DROP VIEW view_name;
+
+-- 修改视图
+ALTER VIEW view_name AS
+SELECT * FROM table_name;
+
+```
+
+- 视图和存储过程的区别
+  | 对比 | 视图 View | 存储过程 Stored Procedure |
+  |---|---|---|
+  | 主要用途 | 封装查询，提供统一的数据结构 | 封装查询或业务操作流程 |
+  | 参数 | 普通视图不接收参数 | 可以接收输入、输出参数 |
+  | 内部逻辑 | 主要是一条 `SELECT`，可包含 JOIN、聚合等 | 可以有多条 SQL、条件判断、循环、事务等 |
+  | 调用方式 | 放在 `SELECT ... FROM` 中 | MySQL 用 `CALL`，SQL Server 用 `EXEC` |
+  | 继续组合查询 | 可以继续 `WHERE`、`JOIN`、`GROUP BY` | 通常不能直接放进 `FROM` 或 `JOIN` |
+  | 数据修改 | 部分简单视图允许更新底层表 | 可以执行 INSERT、UPDATE、DELETE |
+  |优点|视图的价值就在于这种可组合性。多个调用方共享底层查询逻辑，再按自己的需求使用结果|带参数、带执行流程的数据库操作|
+
+```sql
+-- View 视图的使用
+-- 页面一：查询某个箱子的明细
+SELECT *
+FROM pis_1002.cargo_box_detail
+WHERE cargo_box_id = 123;
+
+-- 页面二：统计每个箱子的进行中记录数
+SELECT cargo_box_id, COUNT(*) AS record_count
+FROM pis_1002.cargo_box_detail
+GROUP BY cargo_box_id;
+
+-- 存储过程的使用
+-- 假设箱子 ID 使用 BIGINT 类型
+CREATE PROCEDURE pis_1002.GetCargoBoxDetail(IN p_box_id BIGINT)
+SELECT *
+FROM pis_1002.cargo_box_detail
+WHERE cargo_box_id = p_box_id;
+
+CALL pis_1002.GetCargoBoxDetail(123);
+```
+
+# 11-23
+
+**SQL 语句(结构化查询语句)**
+| 分类 | 全称 | 说明 |
+| ---- | ------------------------------ | -------------- |
+| DDL | DateBase Difinition Language | 数据库定义语言 |
+| DML | DateBase Manipulation Language | 数据库操作语言 |
+| DQL | DateBase Query Language | 数据库查询语言 |
+| DCL | DateBase Control Language | 数据库控制语言 |
+
+- DDL
+
+```SQL
+show Databases;
+select database(); -- 查询当前使用数据库
+create database [if not exists]  db_name [default character utf8mb4];
+Drop database [if exists] db_name;
+show tables;
+show columns from table_name;
+show create table table_name;
+```
+
+- DML
+
+```SQL
+
+```
+
+- DQL
+
+```SQL
+
+```
+
+- DCL
+
+```SQL
+
+```
+
+# 11-24
+
+## 本地部署 mysql 服务，创建测试数据库
+
+```bash
+# step1:安装指定mysql版本，在环境变量中添加%MYSQL_HOME%环境变量，并将%MYSQL_HOME%\bin添加到环境变量path中
+
+# step2: 打开终端，管理员身份运行 mysql 提示3306端口连接失败
+
+# step3: 初始化mysql数据库配置
+mysqld --initialize-insecure;
+
+# step4: 注册mysql
+mysqld -install;
+
+# 启动mysql服务
+net start mysql
+# 登录mysql
+mysql -u root -p
+# 创建测试数据库
+create database test_db;
+# 使用测试数据库
+use test_db;
+# 创建测试表
+create table test_table(
+  id int,
+  name varchar(100),
+  age int
+);
+# 插入测试数据
+insert into test_table values(1, 'zhangsan', 20);
+insert into test_table values(2, 'lisi', 21);
+insert into test_table values(3, 'wangwu', 22);
+# 查询测试数据
+select * from test_table;
 ```
