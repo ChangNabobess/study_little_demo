@@ -277,3 +277,67 @@ insert into test_table values(3, 'wangwu', 22);
 # 查询测试数据
 select * from test_table;
 ```
+
+# 11-25
+
+**`ONLY_FULL_GROUP_BY` 是 MySQL 的一种 SQL 校验模式，用来确保分组或聚合查询中的每个输出字段都有明确的取值。**
+
+> 我的理解：普通字段和聚合函数一起使用的时候，必须得指定一个不重复的字段作为分组关键字
+> 比如你刚才的 SQL：
+
+```sql
+SELECT id, MAX(report_template_id)
+FROM config_pathology_library_detail
+WHERE deleted_at IS NULL
+  AND library_id = 5;
+```
+
+假设筛选后有这些数据：
+
+| id  | report_template_id |
+| --- | ------------------ |
+| 1   | 10                 |
+| 2   | 30                 |
+| 3   | 20                 |
+
+没有写 `GROUP BY` 时，`MAX()` 会把所有符合条件的记录作为一组，得到 `30`。但这一组有三个 `id`，SQL 没有说明要选哪个，所以这个模式会让查询报错。
+
+**它要求 `SELECT` 中的字段满足以下条件之一**：
+
+- 使用聚合函数计算，例如 `MAX(report_template_id)`、`COUNT(*)`。
+- 出现在 `GROUP BY` 中，例如按 `library_id` 分组后输出 `library_id`。
+- 能被确定为唯一值，例如由分组主键唯一确定的其他字段，或者被 `WHERE` 条件限定为一个值的字段。
+
+常见的合法写法是：
+
+```sql
+SELECT
+    library_id,
+    MAX(report_template_id) AS max_template_id
+FROM config_pathology_library_detail
+WHERE deleted_at IS NULL
+GROUP BY library_id; -- 这里的过滤字段必须保证是唯一的
+```
+
+每个分组都有明确的 `library_id`，而最大模板 ID 由 `MAX()` 计算，因此输出是确定的。
+
+**即使关闭这个模式，原查询中的 `id` 也不保证对应最大模板 ID 的那一行**，数据库可能从组内选择其他行的 `id`。你要找“最大值对应的记录”，仍应使用前面讲的 `ORDER BY ... LIMIT 1`。
+
+## GROUP_CONCAT SEPARATOR
+
+```sql
+-- 新知识点
+select alias,
+       count(*)                                                as total_count,
+       GROUP_CONCAT(DISTINCT name ORDER BY name SEPARATOR '、') AS menu_names
+from menus
+where parent_id IS NOT NULL
+group by alias
+having count(*) > 1
+order by total_count desc;
+```
+
+# 11-26
+Order By 和 Group By之间的区别
+![alt text](image.png)
+
