@@ -211,7 +211,7 @@ CALL pis_1002.GetCargoBoxDetail(123);
 | DQL | DateBase Query Language | 数据库查询语言 |
 | DCL | DateBase Control Language | 数据库控制语言 |
 
-- DDL
+- DDL Definition 数据库定义语言
 
 ```SQL
 show Databases;
@@ -223,22 +223,35 @@ show columns from table_name;
 show create table table_name;
 ```
 
-- DML
+- DML Mainpulation 数据库操作语言
 
 ```SQL
-
+-- 插入数据
+insert into table_name (column1,column2) values (values1,values2);
+insert into table_name (column1,column2) values (values1,values2),(column3,column4) values (values3,values4);
+-- 更新数据
+update table_name set column1 = values1, column2 = values2 where id = values3;
+-- 删除数据
+delete from table_name where id = values1;
 ```
 
 - DQL
 
 ```SQL
-
+select name , count(*) as count from table_name where id = 1 group by name having count(*) > 1 order by name asc;
 ```
 
 - DCL
 
 ```SQL
+-- 授予 reader 查询 tb_user 的权限
+GRANT SELECT ON your_db.tb_user TO 'reader'@'localhost';
 
+-- 查看 reader 拥有的权限
+SHOW GRANTS FOR 'reader'@'localhost';
+
+-- 撤销这项查询权限
+REVOKE SELECT ON your_db.tb_user FROM 'reader'@'localhost';
 ```
 
 # 11-24
@@ -338,6 +351,11 @@ order by total_count desc;
 ```
 
 # 11-26
-Order By 和 Group By之间的区别
+
+Order By 和 Group By 之间的区别
 ![alt text](image.png)
+
+# 11-30
+
+**pojo plain old java object 普通的 java 对象**
 
