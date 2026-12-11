@@ -168,7 +168,7 @@ public sealed class Base permits Sub1, Sub2 {};
 </tr>
 </table>
 
-### 0825 MQ消费队列
+### 0825 MQ 消费队列
 
 1. connectionFactory; 创建连接工厂
 2. connection; 创建连接
@@ -182,7 +182,8 @@ public sealed class Base permits Sub1, Sub2 {};
 10. basicGet; 获取消息
 11. basicRecover; 恢复消费
 12. basicRecoverAsync; 异步恢复消费
-13. basicQos; 设置消费队列的QOS
+13. basicQos; 设置消费队列的 QOS
+
 ```java
 <dependency>
   <groupId>com.rabbitmq</groupId>
@@ -254,22 +255,24 @@ public class Consumer {
 }
 
 ```
-| 产品              | 特点                  | 适用场景           |
-| --------------- | ------------------- | -------------- |
-| **RabbitMQ**    | 功能丰富，支持复杂路由，延时队列    | 通用消息队列、异步处理    |
-| **Kafka**       | 高吞吐、可回溯、分区机制        | 日志采集、大数据分析、事件流 |
-| **RocketMQ**    | 阿里开源，支持事务消息、顺序消息    | 电商订单、金融交易      |
-| **ActiveMQ**    | 老牌 MQ，支持 JMS 协议     | 传统 Java 企业系统   |
-| **Redis**（简单队列） | 基于 list/pubsub，轻量、快 | 临时消息、简单任务分发    |
 
-> MQ消息队列各大厂也会封装一些可复用的、实用的、兼容性强的工厂类，PS:ONSFactory(RocketMQ SDK)
+| 产品                  | 特点                             | 适用场景                     |
+| --------------------- | -------------------------------- | ---------------------------- |
+| **RabbitMQ**          | 功能丰富，支持复杂路由，延时队列 | 通用消息队列、异步处理       |
+| **Kafka**             | 高吞吐、可回溯、分区机制         | 日志采集、大数据分析、事件流 |
+| **RocketMQ**          | 阿里开源，支持事务消息、顺序消息 | 电商订单、金融交易           |
+| **ActiveMQ**          | 老牌 MQ，支持 JMS 协议           | 传统 Java 企业系统           |
+| **Redis**（简单队列） | 基于 list/pubsub，轻量、快       | 临时消息、简单任务分发       |
 
-#### RabbitMQ灵活路由模式，实用交换机exchange
+> MQ 消息队列各大厂也会封装一些可复用的、实用的、兼容性强的工厂类，PS:ONSFactory(RocketMQ SDK)
+
+#### RabbitMQ 灵活路由模式，实用交换机 exchange
+
 ```java
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
-/* 
+/*
     消息生产者
 */
 public class TopicProducer {
@@ -297,9 +300,10 @@ public class TopicProducer {
     }
 }
 ```
+
 ```java
 import com.rabbitmq.client.*;
-/* 
+/*
     消费者
  */
 public class TopicConsumer {
@@ -324,4 +328,139 @@ public class TopicConsumer {
         channel.basicConsume(queueName, true, deliverCallback, cutsomerTag => {});
     }
 }
+```
+
+## 12-03 Tlias 教学管理系统项目实战
+
+### web 后端基础知识 springBoot
+
+**IOC 反转控制**
+
+```java
+@Component
+
+@Controller
+
+@Service
+
+@Repostory
+```
+
+**DI 依赖注入修饰符**
+
+```java
+// P1 属性注入
+@AutoWire
+public class UserController{
+    @AutoWire
+    private UserService userService;
+}
+// P2 构造函数注入 推荐使用方式
+@RestController
+public class UserController{
+    // final 声明修饰符 定义常量
+    private final UserService userService;
+    @AutoWired
+    public UserController(UserService userService){
+        this.userService = userService;
+    }
+}
+// P3 Setter注入
+@RestController
+public class UserController{
+    private UserService userService;
+    @AutoWired
+    public void setUserService(UserService userService){
+        this.userService = userService;
+    }
+}
+```
+
+**解决多个相同 bean 对象名称重复问题**
+
+```java
+/**
+ * 此时两个bean对象userDao命名重复
+ */
+@RestController
+@Primary // P1 优先注入
+@Qualifier("userService") // P2  重命名Bean对象
+@Resource(name = "userService") // P3 通过名称注入
+public class UserServiceImpl implements UserService{
+    private UserDao userDao;
+    @AutoWired
+    public UserServiceImpl(UserDao userDao){
+        this.userDao = userDao;
+    }
+}
+public class UserServiceImpl2 implements UserService{
+    private UserDao userDao;
+    @AutoWired
+    public UserServiceImpl2(UserDao userDao){
+        this.userDao = userDao;
+    }
+}
+```
+
+- 面试题：@Autowird 与 @Resource 的区别
+- @Autowired 是 spring 框架提供的注解，而@Resource 是 JDK 提供的注解
+- @Autowired 默认是按照类型注入，而@Resource 是按照名称注入
+
+| IDEA 选项      | 什么时候用                                             | 例子                                                                       |
+| -------------- | ------------------------------------------------------ | -------------------------------------------------------------------------- |
+| **Class**      | 对象需要保存状态、提供行为，或创建后需要修改属性       | `User` 保存用户信息，`UserService` 实现业务逻辑                            |
+| **Interface**  | 定义调用方可以使用哪些方法，由实现类或框架提供具体实现 | 你的 `UserInfo` Mapper 声明了 `findAll()`，MyBatis 会在运行时提供实现      |
+| **Record**     | 把几个字段打包成一个数据对象，创建后各字段不能重新赋值 | `record UserSummary(Long id, String name) {}`，适合返回查询摘要            |
+| **Enum**       | 可选值是固定的一组，需要限制取值范围                   | `enum UserStatus { ACTIVE, DISABLED }`                                     |
+| **Annotation** | 自定义一个 `@` 标记，供框架或工具读取并处理            | 定义自己的 `@Audit` 标记。使用现成的 `@Mapper`、`@Select` 时，直接导入即可 |
+| **Exception**  | 定义一种可以被单独识别和捕获的错误                     | `UserNotFoundException extends RuntimeException`，它本身也是一个类         |
+
+**数据库连接四要素(驱动、链接、用户名、密码)**
+
+## 1211
+
+**类和接口的区别**
+
+- 编译器按接口声明检查方法调用，运行时执行注入的实现对象上的方法
+
+  接口：声明方法
+  类：具体实现体
+
+### 使用 MyBatis 编译 SQL 语句两种实现方式
+
+1、xml 文件同包同目录指定实现
+
+```xml
+<mapper namespace="com.example.mapper.UserMapper">
+    <select id="findById" resultType="com.example.entity.User">
+        select * from user where id = #{id}
+    </select>
+</mapper>
+```
+
+2、在 Mapper 层使用`@Select` `@Update` `@Delete` `@Insert`注解指定实现
+
+```java
+@Mapper
+public interface UserMapper {
+    @Select("select * from user where id = #{id}")
+    User findById(Long id);
+}
+```
+
+### Mybatis 常用注解
+
+```java
+// 定义控制器接口
+@RequestMapping(value = "user", method = RestMethod.GET);
+// @RequestMapping的衍生注解
+@GetMapping("List");
+@PostMapping("add");
+@PutMapping("update");
+@DeleteMapping("delete");
+// 因为数据库&实体类字段名称不一致，需要使用@Result 注解指定映射关系
+@Results({
+    @Result(column = "id", property = "id"),
+    @Result(column = "name", property = "name")
+});
 ```
