@@ -438,7 +438,7 @@ public class UserServiceImpl2 implements UserService{
 </mapper>
 ```
 
-2、在 Mapper 层使用`@Select` `@Update` `@Delete` `@Insert`注解指定实现
+2、在 Mapper 层使用`@Select` `@Update` `@Delete` `@Insert`注解指定实现 是数据库的 SQL 查询
 
 ```java
 @Mapper
@@ -450,17 +450,62 @@ public interface UserMapper {
 
 ### Mybatis 常用注解
 
+**Controller 控制层**
+
 ```java
-// 定义控制器接口
+// 定义控制器接口 是接口请求的方式
 @RequestMapping(value = "user", method = RestMethod.GET);
 // @RequestMapping的衍生注解
 @GetMapping("List");
 @PostMapping("add");
 @PutMapping("update");
 @DeleteMapping("delete");
-// 因为数据库&实体类字段名称不一致，需要使用@Result 注解指定映射关系
+```
+
+**Dao 层**
+
+```java
+// 因为数据库&实体类字段名称不一致，有以下两种解决方式
+// @Result 注解指定映射关系
 @Results({
     @Result(column = "id", property = "id"),
     @Result(column = "name", property = "name")
 });
+// 字段别名
+@Select("select id, name, create_time createTime, update_time updateTime from dept")
+```
+
+# 1217
+
+- pojo 实体类从包里引入之后，直接调用
+
+```java
+import org.example.tliaswebmanagement.pojo.*; // Result是pojo目录下的实体类
+@DeleteMapping("/depts")
+public Result deleteById(HttpServletRequest request){
+    Integer id = Integer.parseInt(request.getParameter("id"));
+    deptService.deleteById(id);
+    return Result.success();
+}
+```
+
+- 接口请求接收参数的三种方式
+
+```java
+@DeleteMapping("/depts")
+public Result deleteById(HttpServletRequest request){
+    Integer id = Integer.parseInt(request.getParameter("id"));
+    deptService.deleteById(id);
+    return Result.success();
+}
+public Result deleteById(@RequestParam("id") Integer id){
+    deptService.deleteById(id);
+    return Result.success();
+}
+@DeleteMapping("/depts/{id}")
+public Result deleteById(@PathVariable("id") Integer id){
+    deptService.deleteById(id);
+    return Result.success();
+}
+
 ```
